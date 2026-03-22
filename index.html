@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Trắc Nghiệm Sinh Học</title>
+    <style>
+        :root { --primary: #2e7d32; --secondary: #4caf50; --bg: #f8f9fa; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; padding: 20px; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: var(--primary); margin-bottom: 30px; text-transform: uppercase; letter-spacing: 1px; }
+        .question-card { margin-bottom: 30px; padding: 20px; border: 1px solid #e0e0e0; border-radius: 15px; background: #fff; transition: 0.3s; }
+        .question-text { font-weight: 700; font-size: 1.1em; margin-bottom: 15px; display: block; }
+        .options { display: grid; gap: 10px; }
+        .option { padding: 12px 20px; border: 2px solid #f0f0f0; border-radius: 10px; cursor: pointer; transition: all 0.2s; position: relative; }
+        .option:hover { background: #f1f8e9; border-color: var(--secondary); }
+        .option.selected { border-color: var(--primary); background: #e8f5e9; }
+        .option.correct { background: #c8e6c9 !important; border-color: #2e7d32 !important; color: #1b5e20; font-weight: bold; }
+        .option.wrong { background: #ffcdd2 !important; border-color: #d32f2f !important; color: #b71c1c; }
+        
+        #submit-btn { display: block; width: 100%; padding: 15px; background: var(--primary); color: white; border: none; border-radius: 10px; font-size: 1.2em; font-weight: bold; cursor: pointer; margin-top: 20px; transition: 0.3s; }
+        #submit-btn:hover { background: #1b5e20; transform: translateY(-2px); }
+        #result { margin-top: 30px; padding: 20px; border-radius: 10px; text-align: center; display: none; font-size: 1.3em; font-weight: bold; }
+        .score-high { background: #e8f5e9; color: #2e7d32; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📝 ÔN TẬP SINH HỌC</h1>
+    <div id="quiz-content"></div>
+    <button id="submit-btn" onclick="checkAnswers()">NỘP BÀI & XEM KẾT QUẢ</button>
+    <div id="result"></div>
+</div>
+
+<script>
+    const data = [
+        { q: "Vi khuẩn là gì?", a: ["Nhóm sinh vật cấu tạo tế bào nhân sơ, kích thước hiển vi.", "Nhóm sinh vật cấu tạo tế bào nhân thực, kích thước hiển vi.", "Nhóm sinh vật cấu tạo tế bào nhân sơ, kích thước lớn.", "Nhóm sinh vật cấu tạo tế bào nhân thực, kích thước lớn."], c: 0 },
+        { q: "Biểu hiện của bệnh tiêu chảy là gì?", a: ["Buồn nôn, nôn, đau đầu, sốt.", "Ho ra máu, sốt, tức ngực, mệt mỏi.", "Sốt, rét run, mệt mỏi, nôn, mữa.", "Nôn, đau bụng, sốt."], c: 0 },
+        { q: "Biểu hiện của bệnh lao phổi là gì?", a: ["Buồn nôn, nôn, đau đầu, sốt.", "Ho ra máu, sốt, tức ngực, mệt mỏi.", "Sốt, rét run, mệt mỏi, nôn, mữa.", "Nôn, đau bụng, sốt."], c: 1 },
+        { q: "Biện pháp phòng chống bệnh do vi khuẩn là gì?", a: ["Không tiếp xúc vật nuôi, vệ sinh cá nhân, uống thuốc, đeo khẩu trang.", "Vệ sinh môi trường, không uống thuốc, đeo khẩu trang.", "Vệ sinh môi trường, vệ sinh cá nhân, chỉ uống thuốc, không đeo khẩu trang.", "Vệ sinh môi trường, vệ sinh cá nhân, uống thuốc, đeo khẩu trang."], c: 0 },
+        { q: "Các sinh vật đều là nguyên sinh vật?", a: ["Trùng giày, trùng roi, tảo lục.", "Rắn, rùa, voi.", "Lúa, bắp, khoai.", "Thủy tức, san hô, hải quỳ."], c: 0 },
+        { q: "Biểu hiện của bệnh sốt rét là:", a: ["Sốt cao, rét run, mệt mỏi, nôn mửa.", "Đau bụng, tiêu chảy, phân lẫn máu, có thể bị sốt.", "Đau đầu, đau họng, sốt.", "Ho, khó thở, tức ngực, đau đầu."], c: 0 },
+        { q: "Biểu hiện của bệnh kiết lị là:", a: ["Sốt cao, rét run, mệt mỏi, nôn mửa.", "Đau bụng, tiêu chảy, phân lẫn máu, có thể bị sốt.", "Đau đầu, đau họng, sốt.", "Ho, khó thở, tức ngực, đau đầu."], c: 1 },
+        { q: "Cấu tạo tảo lục đơn bào?", a: ["Màng tế bào, Chất tế bào, nhân tế bào.", "Màng tế bào, Chất tế bào, nhân tế bào, Lục lạp.", "Vách tế bào, Ti thể, không bào, trung thể.", "Màng tế bào, Chất tế bào, nhân tế bào, không bào, trung thể."], c: 1 },
+        { q: "Các loại nấm túi là gì?", a: ["Nấm hương, nấm sò, nấm độc đỏ...", "Nấm men, nấm cốc, đông trùng hạ thảo, nấm bụng dê, nấm mốc.", "Nấm hương, nấm sò, nấm độc đỏ, nấm bụng dê, nấm mốc.", "Nấm men, nấm cốc, đông trùng hạ thảo, nấm mộc nhĩ, nấm độc tang trắng."], c: 1 },
+        { q: "Vai trò của nấm trong tự nhiên là gì?", a: ["Phân hủy xác sinh vật, rác thải hữu cơ, làm sạch môi trường.", "Làm thức ăn, làm thuốc, sản xuất rượu bia, làm men nở...", "Bệnh viêm phổi, bệnh nấm da tay, nấm mốc cá...", "Tiếp xúc người, đồ dùng, vật nuôi, môi trường, bụi đất nhiễm bệnh."], c: 0 },
+        { q: "Vai trò của nấm trong thực tiễn là gì?", a: ["Phân hủy xác sinh vật, rác thải hữu cơ, làm sạch môi trường.", "Làm thức ăn, làm thuốc, sản xuất rượu bia, làm men nở, chế biến thực phẩm.", "Bệnh viêm phổi, bệnh nấm da tay, nấm mốc cá...", "Tiếp xúc người, đồ dùng, vật nuôi, môi trường, bụi đất nhiễm bệnh."], c: 1 },
+        { q: "Bệnh do nấm gây ra là:", a: ["Phân hủy xác sinh vật, rác thải hữu cơ, làm sạch môi trường.", "Làm thức ăn, làm thuốc, sản xuất rượu bia, làm men nở...", "Bệnh viêm phổi, bệnh nấm da tay, nấm mốc cá, mốc xám dâu tây.", "Tiếp xúc người, đồ dùng, vật nuôi, môi trường, bụi đất nhiễm bệnh."], c: 2 },
+        { q: "Rêu là thực vật bậc thấp hay cao?", a: ["Bậc thấp, rễ giả, thân không phân nhánh, lá nhỏ, mỏng.", "Hạt nằm lộ trên lá noãn.", "Bậc cao, rễ thật, thân hình trụ nằm ngang.", "Rễ, thân, lá, hoa, quả, hạt."], c: 0 },
+        { q: "Cơ quan sinh dưỡng/sinh sản nhóm hạt kín?", a: ["Bậc thấp, rễ giả.", "Hạt nằm lộ trên lá noãn.", "Bậc cao, rễ thật.", "Rễ, thân, lá; hoa, quả, hạt."], c: 3 },
+        { q: "Sự khác nhau của cây rêu và dương xỉ?", a: ["Mạch dẫn, rễ.", "Thân, lá.", "Bào tử.", "Hoa và quả."], c: 0 },
+        { q: "Cây lúa thuộc nhóm thực vật nào?", a: ["Hạt kín", "Hạt trần", "Dương xỉ", "Rêu"], c: 0 }
+    ];
+
+    const quizContainer = document.getElementById('quiz-content');
+    const userAnswers = new Array(data.length).fill(null);
+
+    data.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.innerHTML = `<span class="question-text">Câu ${index + 1}: ${item.q}</span>`;
+        
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+        
+        item.a.forEach((opt, optIdx) => {
+            const optBtn = document.createElement('div');
+            optBtn.className = 'option';
+            optBtn.innerText = opt;
+            optBtn.onclick = () => {
+                const siblings = optionsDiv.querySelectorAll('.option');
+                siblings.forEach(s => s.classList.remove('selected'));
+                optBtn.classList.add('selected');
+                userAnswers[index] = optIdx;
+            };
+            optionsDiv.appendChild(optBtn);
+        });
+        card.appendChild(optionsDiv);
+        quizContainer.appendChild(card);
+    });
+
+    function checkAnswers() {
+        let score = 0;
+        const cards = document.querySelectorAll('.question-card');
+        
+        data.forEach((item, index) => {
+            const options = cards[index].querySelectorAll('.option');
+            if (userAnswers[index] === item.c) {
+                score++;
+                options[item.c].classList.add('correct');
+            } else {
+                if (userAnswers[index] !== null) options[userAnswers[index]].classList.add('wrong');
+                options[item.c].classList.add('correct');
+            }
+        });
+
+        const resultDiv = document.getElementById('result');
+        resultDiv.style.display = 'block';
+        resultDiv.className = 'score-high';
+        resultDiv.innerHTML = `Bạn đã hoàn thành! <br> Số câu đúng: ${score}/${data.length} (${Math.round(score/data.length*100)} điểm)`;
+        window.scrollTo(0, document.body.scrollHeight);
+    }
+</script>
+</body>
+</html>
